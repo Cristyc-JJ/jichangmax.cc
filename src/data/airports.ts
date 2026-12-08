@@ -995,7 +995,7 @@ export const AIRPORTS: AirportRecord[] = [
       '¥15/月（60GB）起步与 ¥96/年轻量档门槛清晰，向上覆盖至 600GB/月',
       '提供 8 折优惠码 kxy80（具体适用档位以官网结算页为准）',
     ],
-    registerUrl: 'https://shadow_vps.kosingaff.com/#/register?code=UvY3PsfK',
+    registerUrl: 'https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx',
     updatedAt: VERIFIED_DATE,
     monthlyStartingPrice: '¥15/月',
     monthlyPriceNote: '月付小流量包 ¥15/月起（60GB/月），8 折码 kxy80',
