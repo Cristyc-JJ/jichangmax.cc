@@ -1,0 +1,54 @@
+---
+export interface Props {
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+}
+
+const { currentPage, totalPages, basePath } = Astro.props;
+const prevHref = currentPage > 1 ? `${basePath}${currentPage === 2 ? '' : `page/${currentPage - 1}/`}` : undefined;
+const nextHref = currentPage < totalPages ? `${basePath}page/${currentPage + 1}/` : undefined;
+---
+
+{
+  totalPages > 1 && (
+    <nav class="ed-pagination" aria-label="分页导航">
+      {prevHref ? (
+        <a href={prevHref} class="btn btn--outline btn--sm">← 上一页</a>
+      ) : (
+        <span class="ed-pagination__disabled">← 上一页</span>
+      )}
+      <span class="mono ed-pagination__info">
+        第 {currentPage} / {totalPages} 页
+      </span>
+      {nextHref ? (
+        <a href={nextHref} class="btn btn--outline btn--sm">下一页 →</a>
+      ) : (
+        <span class="ed-pagination__disabled">下一页 →</span>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .ed-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .ed-pagination__info {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .ed-pagination__disabled {
+    font-size: 0.84rem;
+    color: var(--border-strong);
+    padding: 6px 12px;
+  }
+</style>

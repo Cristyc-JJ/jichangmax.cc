@@ -1,0 +1,22 @@
+{
+  "name": "jichangmax.cc",
+  "version": "1.0.0",
+  "description": "JICHANGMAX｜机场Max - 中文机场推荐决策中枢型博客",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "pagefind": "^1.6.0",
+    "typescript": "^6.0.3"
+  }
+}

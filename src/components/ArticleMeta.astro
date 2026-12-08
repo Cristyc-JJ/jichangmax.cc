@@ -1,0 +1,39 @@
+---
+export interface Props {
+  category: string;
+  editor?: string;
+  publishedAt?: string;
+  updatedAt: string;
+  readingTime: string;
+}
+
+const {
+  category,
+  editor = '机场Max 编辑部',
+  publishedAt,
+  updatedAt,
+  readingTime,
+} = Astro.props;
+---
+
+<div class="article-meta">
+  <span class="tag tag--accent">{category}</span>
+  <span>编辑：{editor}</span>
+  {publishedAt && <span>发布：<time datetime={publishedAt} class="mono">{publishedAt}</time></span>}
+  <span>更新：<time datetime={updatedAt} class="mono">{updatedAt}</time></span>
+  <span>预计阅读：{readingTime}</span>
+</div>
+
+<style>
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+</style>

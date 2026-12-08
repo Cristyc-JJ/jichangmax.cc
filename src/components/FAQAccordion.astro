@@ -1,0 +1,123 @@
+---
+import type { FaqItem } from '@data/faq';
+
+export interface Props {
+  items: FaqItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="ed-faq">
+  {
+    items.map((item, idx) => (
+      <details class="ed-faq__item" open={idx === 0}>
+        <summary class="ed-faq__q">
+          <span class="ed-faq__left">
+            <span class="ed-faq__num mono">{String(idx + 1).padStart(2, '0')}</span>
+            <span class="ed-faq__text">{item.question}</span>
+          </span>
+          <span class="ed-faq__toggle mono" aria-hidden="true">+</span>
+        </summary>
+        <div class="ed-faq__a">
+          <p>{item.answer}</p>
+          {item.relatedHref && (
+            <a href={item.relatedHref} class="ed-faq__link">
+              {item.relatedLabel || '查看相关说明'} →
+            </a>
+          )}
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .ed-faq {
+    background-color: var(--bg-surface);
+    border-top: 2px solid var(--ink-primary);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .ed-faq__item {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .ed-faq__item:last-child {
+    border-bottom: none;
+  }
+
+  .ed-faq__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .ed-faq__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .ed-faq__left {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .ed-faq__num {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .ed-faq__text {
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  .ed-faq__toggle {
+    font-size: 1.15rem;
+    color: var(--ink-muted);
+    transition: transform 150ms ease, color 150ms ease;
+    flex-shrink: 0;
+  }
+
+  .ed-faq__item[open] .ed-faq__toggle {
+    transform: rotate(45deg);
+    color: var(--accent);
+  }
+
+  .ed-faq__a {
+    padding: 0 20px 20px 48px;
+    color: var(--ink-secondary);
+    font-size: 0.92rem;
+    line-height: 1.78;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ed-faq__link {
+    width: fit-content;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .ed-faq__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .ed-faq__a {
+      padding-left: 20px;
+    }
+  }
+</style>

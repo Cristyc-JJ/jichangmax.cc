@@ -1,0 +1,261 @@
+---
+import { DATA_STATUS_LABELS, type AirportRecord } from '@data/airports';
+
+export interface Props {
+  brand: AirportRecord;
+}
+
+const { brand } = Astro.props;
+const isTop = brand.rank === 1;
+---
+
+<article class={`brand-summary ${isTop ? 'brand-summary--lead' : ''}`}>
+  <div class="brand-summary__rank mono">
+    <span class="brand-summary__num">{String(brand.rank).padStart(2, '0')}</span>
+    <span class={`brand-summary__badge ${isTop ? 'is-primary' : ''}`}>
+      {brand.recommendationLevel}
+    </span>
+  </div>
+
+  <div class="brand-summary__main">
+    <div class="brand-summary__header">
+      <div class="brand-summary__identity">
+        <a href={`/brands/${brand.slug}/`} class="brand-summary__logo-wrap">
+          <img
+            src={brand.logo}
+            alt={brand.logoAlt}
+            width="44"
+            height="44"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <div>
+          <h3>
+            <a href={`/brands/${brand.slug}/`}>
+              {brand.nameCn}
+              <span class="brand-summary__en mono">{brand.nameEn}</span>
+            </a>
+          </h3>
+          <p class="brand-summary__pos">{brand.positioning}</p>
+        </div>
+      </div>
+      <div class="brand-summary__tags">
+        <span class="tag">{DATA_STATUS_LABELS[brand.provenance.overallStatus]}</span>
+        {brand.couponCode && <span class="tag tag--accent mono">码: {brand.couponCode}</span>}
+      </div>
+    </div>
+
+    <p class="brand-summary__desc">{brand.summary}</p>
+
+    <dl class="brand-summary__facts">
+      <div>
+        <dt>月付起价</dt>
+        <dd class="mono">{brand.monthlyStartingPrice}</dd>
+      </div>
+      <div>
+        <dt>代表流量</dt>
+        <dd>{brand.representativeTraffic}</dd>
+      </div>
+      <div>
+        <dt>线路架构</dt>
+        <dd>{brand.network.routeSummary}</dd>
+      </div>
+      <div>
+        <dt>流量倍率</dt>
+        <dd>{brand.network.multiplierSummary}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="brand-summary__actions">
+    <a
+      href={brand.registerUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn--primary btn--sm"
+    >
+      官方注册入口 ↗
+    </a>
+    <a href={`/brands/${brand.slug}/`} class="btn btn--outline btn--sm">品牌详情页</a>
+    <a href={`/reviews/${brand.slug}/`} class="btn btn--ghost btn--sm">深度评测 →</a>
+  </div>
+</article>
+
+<style>
+  .brand-summary {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 156px;
+    gap: 22px;
+    align-items: start;
+    padding: 24px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    transition: border-color 140ms ease;
+  }
+
+  .brand-summary:hover {
+    border-color: var(--border-strong);
+  }
+
+  .brand-summary--lead {
+    border-left: 3px solid var(--accent);
+  }
+
+  .brand-summary__rank {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .brand-summary__num {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .brand-summary__badge {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background-color: var(--bg-subtle);
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .brand-summary__badge.is-primary {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .brand-summary__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .brand-summary__identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-summary__logo-wrap {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    padding: 4px;
+  }
+
+  .brand-summary__logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .brand-summary__identity h3 {
+    font-size: 1.15rem;
+    margin-bottom: 2px;
+  }
+
+  .brand-summary__identity h3 a:hover {
+    color: var(--accent);
+  }
+
+  .brand-summary__en {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-left: 8px;
+  }
+
+  .brand-summary__pos {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+  }
+
+  .brand-summary__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .brand-summary__desc {
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    line-height: 1.72;
+    margin-bottom: 16px;
+  }
+
+  .brand-summary__facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .brand-summary__facts dt {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    margin-bottom: 3px;
+  }
+
+  .brand-summary__facts dd {
+    margin: 0;
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .brand-summary__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  @media (max-width: 960px) {
+    .brand-summary {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .brand-summary__rank {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .brand-summary__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .brand-summary__actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .brand-summary__facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

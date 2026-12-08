@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ReviewList from '@components/ReviewList.astro';
+import { AIRPORTS } from '@data/airports';
+---
+
+<BaseLayout
+  title="机场品牌深度评测：12家品牌线路、套餐与核验分析 - 机场Max"
+  description="机场Max 品牌评测中心：汇总边缘节点、极连云、光年梯等12家机场品牌独立深度评测档案，透明呈现线路、套餐与数据核验状态。"
+>
+  <section class="ed-section ed-section--white">
+    <div class="container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '品牌评测' }]} />
+      <span class="ed-kicker">BRAND REVIEWS / 12 家品牌深度评测</span>
+      <h1 class="page-h1">机场品牌深度评测中心</h1>
+      <p class="page-lead">
+        每篇品牌评测均与统一品牌数据库同步，确保价格、流量与线路信息全站一致。按固定推荐顺序展示全部 {AIRPORTS.length} 家品牌评测入口。
+      </p>
+    </div>
+  </section>
+
+  <section class="ed-section">
+    <div class="container">
+      <ReviewList brands={AIRPORTS} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: 10px 0 12px; }
+  .page-lead { color: var(--ink-muted); max-width: 780px; font-size: 0.98rem; }
+</style>

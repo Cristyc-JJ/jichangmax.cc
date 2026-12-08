@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@config/site';
+---
+
+<BaseLayout
+  title="使用条款与免责声明 - 机场Max (JICHANGMAX)"
+  description="机场Max（jichangmax.cc）使用条款：明确内容参考范围、信息时效性、外部服务独立规则、版权归属与修订权利。"
+>
+  <section class="ed-section">
+    <div class="container">
+      <div class="policy-wrap">
+        <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '使用条款' }]} />
+        <span class="ed-kicker">TERMS OF USE / 使用条款</span>
+        <h1 class="policy-h1">使用条款与免责声明</h1>
+        <p class="policy-lead">最后更新日期：{SITE.updatedAt}</p>
+
+        <div class="prose">
+          <h2>一、内容使用范围</h2>
+          <p>
+            <strong>{SITE.nameCn}（{SITE.domain}）</strong>发布的机场品牌资料、套餐对比表、网络线路科普、客户端教程与故障排查指南仅供一般性信息参考与技术学习使用，不构成任何形式的性能保证或法律意见。
+          </p>
+
+          <h2>二、信息时效性与核验责任</h2>
+          <p>
+            网络服务的套餐价格、流量额度、优惠码条件、节点地区与协议支持可能随时调整。尽管我们通过统一数据库与核验状态尽可能保持信息清晰，但用户在作出任何购买决策前，均应以对应服务商官方实时页面为准。
+          </p>
+
+          <h2>三、外部服务的独立规则</h2>
+          <p>
+            本站展示的各品牌服务均由其各自独立运营。用户通过外部链接访问、注册或购买任何服务时，所产生的服务协议、计费、退款及售后事宜均由用户与对应服务方直接处理，本站不承担第三方服务变动引发的直接或间接损失。
+          </p>
+
+          <h2>四、用户合规责任</h2>
+          <p>
+            访问本站及使用相关网络技术知识时，用户应自行了解并严格遵守所在国家或地区的法律法规。
+          </p>
+
+          <h2>五、内容版权与修订权利</h2>
+          <p>
+            本站原创文字、页面结构与整理汇编内容版权归 {SITE.nameEn} 所有，未经许可不得整站抓取或冒用本站名义发布。本站保留随时更新、修改或下线部分内容及本条款的权利。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .policy-wrap { max-width: 820px; background-color: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: clamp(22px, 3.5vw, 44px); }
+  .policy-h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); margin: 10px 0 12px; }
+  .policy-lead { color: var(--ink-muted); margin-bottom: 24px; font-size: 0.88rem; }
+</style>

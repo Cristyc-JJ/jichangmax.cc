@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import PriceComparison from '@components/PriceComparison.astro';
+import { AIRPORTS } from '@data/airports';
+import { SITE } from '@config/site';
+---
+
+<BaseLayout
+  title="2026机场套餐价格比较：12家品牌月付、年付与一次性套餐总表 - 机场Max"
+  description="机场Max 统一套餐数据库：严格按月付、年付、一次性分列展示12家机场品牌价格、流量、倍率与核验状态，不将年付折算冒充月付。"
+  canonicalPath="/plans/"
+>
+  <section class="ed-section ed-section--white">
+    <div class="container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '套餐价格比较' }]} />
+      <span class="ed-kicker">PLANS &amp; PRICING / 统一套餐数据库</span>
+      <h1 class="page-h1">2026机场套餐价格比较（12家品牌全量）</h1>
+      <p class="page-lead">
+        所有套餐数据均由机场Max 统一数据库渲染，严格按 <strong>月付 → 年付 → 一次性</strong> 分列展示，同周期内保持固定推荐顺序。资料更新时间：{SITE.updatedAt}。
+      </p>
+    </div>
+  </section>
+
+  <section class="ed-section">
+    <div class="container">
+      <PriceComparison brands={AIRPORTS} mode="full" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: 10px 0 12px; }
+  .page-lead { color: var(--ink-muted); max-width: 780px; font-size: 0.98rem; }
+</style>

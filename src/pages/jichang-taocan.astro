@@ -1,0 +1,88 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import PriceComparison from '@components/PriceComparison.astro';
+import { AIRPORTS } from '@data/airports';
+---
+
+<BaseLayout
+  title="机场套餐比较：月付、年付、一次性流量包与1x倍率结构解析 - 机场Max"
+  description="系统比较机场月付套餐、年付套餐、一次性不限时流量包与1x倍率套餐的计费差异、风险边界与适用人群。"
+>
+  <section class="ed-section ed-section--white">
+    <div class="container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '套餐比较' }]} />
+      <span class="ed-kicker">PLAN COMPARISON / 套餐比较</span>
+      <h1 class="page-h1">机场套餐比较：选对周期与倍率再下单</h1>
+      <p class="page-lead">
+        比较机场套餐时，不能只看页面上的年付折算月均价，必须先区分计费周期类型，再结合主力节点倍率核算真实可用流量。
+      </p>
+    </div>
+  </section>
+
+  <section class="ed-section">
+    <div class="container">
+      <div class="plan-list">
+        <article class="plan-item" id="monthly-plans">
+          <span class="mono plan-num">01</span>
+          <div>
+            <h2>真实月付套餐</h2>
+            <p>按月独立结算、每月重置流量。如边缘节点 ¥22/月、极连云 ¥18/月、光年梯 ¥18/月、快狸 ¥15/月等，最适合首次试用与验证本地宽带晚高峰表现。</p>
+            <a href="/guides/yuefu-jichang-tuijian/" class="ed-more">阅读月付机场推荐指南 →</a>
+          </div>
+        </article>
+
+        <article class="plan-item" id="cost-effective">
+          <span class="mono plan-num">02</span>
+          <div>
+            <h2>均衡性价比与 1x 倍率套餐</h2>
+            <p>面向每月 100GB–300GB 的日常用户，重点关注主力香港、日本、新加坡节点是否为 1x 倍率，避免高倍率导致实际可用流量缩水。</p>
+            <a href="/guides/1x-beilv-jichang/" class="ed-more">查看 1x 倍率详解 →</a>
+          </div>
+        </article>
+
+        <article class="plan-item" id="annual-plans">
+          <span class="mono plan-num">03</span>
+          <div>
+            <h2>年付折算套餐</h2>
+            <p>年付虽然折算月均价更低（如极连云 ¥96 限时年付体验、光年梯 ¥89 年付限时等），但仅建议在月付实测稳定后再考虑，且不可把年付折算价误当月付价。</p>
+            <a href="/plans/#annual-table" class="ed-more">查看全部年付套餐表 →</a>
+          </div>
+        </article>
+
+        <article class="plan-item" id="onetime-plans">
+          <span class="mono plan-num">04</span>
+          <div>
+            <h2>一次性不限时流量包</h2>
+            <p>不设月度到期时间、用完为止（如极连云 600GB/¥399、边缘节点不限时流量包等）。适合低频用户或作为主力月付之外的第二条应急备用线。</p>
+            <a href="/plans/#onetime-table" class="ed-more">查看一次性套餐表 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ed-section ed-section--white">
+    <div class="container">
+      <div class="ed-head">
+        <div class="ed-head__left">
+          <span class="ed-kicker">PRICE TABLE / 12 家代表月付速览</span>
+          <h2 class="ed-title">各品牌代表月付套餐对照</h2>
+        </div>
+        <a href="/plans/" class="ed-more">查看完整月付/年付/一次性总表 →</a>
+      </div>
+      <PriceComparison brands={AIRPORTS} mode="summary" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: 10px 0 12px; }
+  .page-lead { color: var(--ink-muted); max-width: 780px; font-size: 0.98rem; }
+  .plan-list { background-color: var(--bg-surface); border-top: 2px solid var(--ink-primary); border-bottom: 1px solid var(--border-strong); }
+  .plan-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding: 22px 20px; border-bottom: 1px solid var(--border-hairline); scroll-margin-top: 84px; }
+  .plan-item:last-child { border-bottom: none; }
+  .plan-num { font-size: 1rem; font-weight: 700; color: var(--accent); padding-top: 2px; }
+  .plan-item h2 { font-size: 1.15rem; margin-bottom: 8px; }
+  .plan-item p { font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 10px; max-width: 740px; }
+</style>

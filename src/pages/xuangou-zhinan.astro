@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="机场选购指南：新手、稳定、月付、大流量与1x倍率全攻略 - 机场Max"
+  description="机场Max 机场选购指南总览：系统整理新手选机场、稳定标准、便宜取舍、月付策略、大流量核算与1x倍率说明。"
+>
+  <section class="ed-section ed-section--white">
+    <div class="container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '机场选购指南' }]} />
+      <span class="ed-kicker">BUYING GUIDES / 机场选购指南</span>
+      <h1 class="page-h1">机场选购指南</h1>
+      <p class="page-lead">
+        按实际决策顺序组织的机场选购专题，帮助你在下单前厘清月付、倍率、专线与预算边界。
+      </p>
+    </div>
+  </section>
+
+  <section class="ed-section">
+    <div class="container">
+      <div class="article-list-wrap">
+        {
+          guides.map((entry) => (
+            <ArticleCard
+              title={entry.data.title}
+              description={entry.data.description}
+              href={`/guides/${entry.id}/`}
+              category={entry.data.category}
+              updatedAt={entry.data.updatedAt}
+              readingTime={entry.data.readingTime}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: 10px 0 12px; }
+  .page-lead { color: var(--ink-muted); max-width: 780px; font-size: 0.98rem; }
+  .article-list-wrap { max-width: 820px; background-color: var(--bg-surface); border-top: 2px solid var(--ink-primary); border-bottom: 1px solid var(--border-strong); padding: 4px 24px; }
+</style>

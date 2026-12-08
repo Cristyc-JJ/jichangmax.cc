@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404) - 机场Max"
+  description="请求的页面不存在，请返回机场Max首页或查看核心栏目。"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <section class="ed-section" style="min-height: 58vh; display: flex; align-items: center;">
+    <div class="container">
+      <div style="max-width: 620px;">
+        <span class="ed-kicker">404 / NOT FOUND</span>
+        <h1 style="font-size: clamp(1.9rem, 3.5vw, 2.6rem); margin: 12px 0;">页面未找到</h1>
+        <p style="color: var(--ink-muted); margin-bottom: 24px;">
+          你访问的地址可能已变更或尚未发布。请返回机场Max 首页，或直接前往核心推荐与排行榜栏目。
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="/" class="btn btn--primary">返回首页</a>
+          <a href="/jichang-tuijian/" class="btn btn--outline">2026机场推荐</a>
+          <a href="/jichang-paihangbang/" class="btn btn--outline">机场排行榜</a>
+          <a href="/brands/" class="btn btn--outline">机场品牌库</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

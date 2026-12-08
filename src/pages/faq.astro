@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import FAQAccordion from '@components/FAQAccordion.astro';
+import { SITE_FAQS } from '@data/faq';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: SITE_FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="常见问题 FAQ：机场选购、月付、1x倍率、专线与排障解答 - 机场Max"
+  description="集中解答机场选购决策、月付/年付、1x倍率、IPLC/IEPL专线、客户端搭配以及常见连接故障的高频问题。"
+  schema={faqSchema}
+>
+  <section class="ed-section ed-section--white">
+    <div class="container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '常见问题 FAQ' }]} />
+      <span class="ed-kicker">FAQ / 常见问题</span>
+      <h1 class="page-h1">机场选购与使用常见问题 FAQ</h1>
+      <p class="page-lead">
+        围绕新手选购、套餐周期、流量倍率、专线原理与排障整理的高频问答，每条均附对应延伸指南入口。
+      </p>
+    </div>
+  </section>
+
+  <section class="ed-section">
+    <div class="container">
+      <FAQAccordion items={SITE_FAQS} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: 10px 0 12px; }
+  .page-lead { color: var(--ink-muted); max-width: 780px; font-size: 0.98rem; }
+</style>

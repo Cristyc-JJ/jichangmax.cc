@@ -1,0 +1,67 @@
+---
+import { SITE } from '@config/site';
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, SITE.url).toString() } : {}),
+  })),
+};
+---
+
+<nav class="ed-breadcrumb" aria-label="面包屑导航">
+  {
+    items.map((item, idx) => (
+      <>
+        {idx > 0 && <span class="ed-breadcrumb__sep" aria-hidden="true">/</span>}
+        {item.href && idx < items.length - 1 ? (
+          <a href={item.href}>{item.label}</a>
+        ) : (
+          <span class="ed-breadcrumb__current" aria-current="page">{item.label}</span>
+        )}
+      </>
+    ))
+  }
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<style>
+  .ed-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+  }
+
+  .ed-breadcrumb a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ed-breadcrumb__sep {
+    color: var(--border-strong);
+  }
+
+  .ed-breadcrumb__current {
+    color: var(--ink-secondary);
+  }
+</style>

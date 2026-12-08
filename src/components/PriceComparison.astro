@@ -1,0 +1,340 @@
+---
+import { DATA_STATUS_LABELS, type AirportPlan, type AirportRecord } from '@data/airports';
+
+export interface Props {
+  brands: AirportRecord[];
+  mode?: 'summary' | 'full';
+}
+
+const { brands, mode = 'full' } = Astro.props;
+
+interface FlatPlanRow {
+  brand: AirportRecord;
+  plan: AirportPlan;
+}
+
+const allPlans: FlatPlanRow[] = brands.flatMap((brand) =>
+  brand.plans.map((plan) => ({ brand, plan }))
+);
+
+const monthlyPlans = allPlans.filter((r) => r.plan.cycleType === '月付');
+const annualPlans = allPlans.filter((r) => r.plan.cycleType === '年付' || Boolean(r.plan.annualPrice));
+const oneTimePlans = allPlans.filter((r) => r.plan.cycleType === '一次性');
+
+// 首页 summary 模式每家取 1 条代表月付档（固定推荐顺序）
+const summaryMonthly = brands
+  .map((brand) => {
+    const firstMonthly = brand.plans.find((p) => p.cycleType === '月付') || brand.plans[0];
+    return firstMonthly ? { brand, plan: firstMonthly } : null;
+  })
+  .filter((x): x is FlatPlanRow => Boolean(x));
+---
+
+<div class="price-compare">
+  <div class="price-compare__legend">
+    <span>计费口径说明：</span>
+    <span class="tag tag--accent">月付 → 年付 → 一次性</span>
+    <span class="price-compare__disclaimer">
+      严格区分实际月付价格、年付总价与年付折算月均价；不混淆优惠前后价格；未核实或资料冲突字段如实标注。
+    </span>
+  </div>
+
+  <!-- 一、月付套餐表 -->
+  <div class="price-group">
+    <div class="price-group__head">
+      <h3>{mode === 'summary' ? '12 家品牌代表月付套餐速览（按固定推荐顺序）' : '一、月付套餐对比（按固定推荐顺序）'}</h3>
+      <span class="mono price-group__count">共 {mode === 'summary' ? summaryMonthly.length : monthlyPlans.length} 条</span>
+    </div>
+    <div class="ed-table-wrap">
+      <table class="ed-table price-table">
+        <thead>
+          <tr>
+            <th>机场品牌</th>
+            <th>套餐名称</th>
+            <th>实际月付价格</th>
+            <th>月度流量</th>
+            <th>倍率</th>
+            <th>优惠码</th>
+            <th>核验状态</th>
+            <th style="width: 102px;">官方注册</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            (mode === 'summary' ? summaryMonthly : monthlyPlans).map(({ brand, plan }) => (
+              <tr class="price-row">
+                <td data-label="机场品牌">
+                  <a href={`/brands/${brand.slug}/`} class="price-brand-cell">
+                    <img src={brand.logo} alt={brand.logoAlt} width="26" height="26" loading="lazy" />
+                    <span>
+                      <strong>{brand.nameCn}</strong>
+                      <em class="mono">#{String(brand.rank).padStart(2, '0')}</em>
+                    </span>
+                  </a>
+                </td>
+                <td data-label="套餐名称">{plan.name}</td>
+                <td data-label="实际月付价格" class="mono"><strong>{plan.monthlyPrice || '—'}</strong></td>
+                <td data-label="月度流量">{plan.monthlyTraffic || '待核实'}</td>
+                <td data-label="倍率" class="mono">{plan.multiplier}</td>
+                <td data-label="优惠码" class="mono">{plan.couponCode || '—'}</td>
+                <td data-label="核验状态"><span class="tag">{DATA_STATUS_LABELS[plan.dataStatus]}</span></td>
+                <td data-label="官方注册">
+                  <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer" class="price-link">
+                    官方注册 ↗
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {
+    mode === 'full' && (
+      <>
+        <!-- 二、年付套餐表 -->
+        <div class="price-group" id="annual-table">
+          <div class="price-group__head">
+            <h3>二、年付套餐对比（明确区分年付总价与年付折算月均价）</h3>
+            <span class="mono price-group__count">共 {annualPlans.length} 条</span>
+          </div>
+          <div class="ed-table-wrap">
+            <table class="ed-table price-table">
+              <thead>
+                <tr>
+                  <th>机场品牌</th>
+                  <th>套餐名称</th>
+                  <th>年付总价</th>
+                  <th>年付折算月均</th>
+                  <th>月度流量</th>
+                  <th>倍率</th>
+                  <th>核验状态</th>
+                  <th style="width: 102px;">官方注册</th>
+                </tr>
+              </thead>
+              <tbody>
+                {annualPlans.map(({ brand, plan }) => (
+                  <tr class="price-row">
+                    <td data-label="机场品牌">
+                      <a href={`/brands/${brand.slug}/`} class="price-brand-cell">
+                        <img src={brand.logo} alt={brand.logoAlt} width="26" height="26" loading="lazy" />
+                        <span>
+                          <strong>{brand.nameCn}</strong>
+                          <em class="mono">#{String(brand.rank).padStart(2, '0')}</em>
+                        </span>
+                      </a>
+                    </td>
+                    <td data-label="套餐名称">
+                      {plan.name}
+                      {plan.conflictNote && <span class="conflict-inline">{plan.conflictNote}</span>}
+                    </td>
+                    <td data-label="年付总价" class="mono"><strong>{plan.annualPrice || '—'}</strong></td>
+                    <td data-label="年付折算月均" class="mono">{plan.annualMonthlyEquivalent || '—'}</td>
+                    <td data-label="月度流量">{plan.monthlyTraffic || '待核实'}</td>
+                    <td data-label="倍率" class="mono">{plan.multiplier}</td>
+                    <td data-label="核验状态">
+                      <span class={`tag ${plan.dataStatus === 'CONFLICT' ? 'tag--accent' : ''}`}>
+                        {DATA_STATUS_LABELS[plan.dataStatus]}
+                      </span>
+                    </td>
+                    <td data-label="官方注册">
+                      <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer" class="price-link">
+                        官方注册 ↗
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 三、一次性不限时套餐表 -->
+        <div class="price-group" id="onetime-table">
+          <div class="price-group__head">
+            <h3>三、一次性不限时流量套餐（非月度重置流量）</h3>
+            <span class="mono price-group__count">共 {oneTimePlans.length} 条</span>
+          </div>
+          <div class="ed-table-wrap">
+            <table class="ed-table price-table">
+              <thead>
+                <tr>
+                  <th>机场品牌</th>
+                  <th>套餐名称</th>
+                  <th>一次性总价</th>
+                  <th>一次性总流量</th>
+                  <th>倍率</th>
+                  <th>核验状态</th>
+                  <th style="width: 102px;">官方注册</th>
+                </tr>
+              </thead>
+              <tbody>
+                {oneTimePlans.map(({ brand, plan }) => (
+                  <tr class="price-row">
+                    <td data-label="机场品牌">
+                      <a href={`/brands/${brand.slug}/`} class="price-brand-cell">
+                        <img src={brand.logo} alt={brand.logoAlt} width="26" height="26" loading="lazy" />
+                        <span>
+                          <strong>{brand.nameCn}</strong>
+                          <em class="mono">#{String(brand.rank).padStart(2, '0')}</em>
+                        </span>
+                      </a>
+                    </td>
+                    <td data-label="套餐名称">
+                      {plan.name}
+                      {plan.conflictNote && <span class="conflict-inline">{plan.conflictNote}</span>}
+                    </td>
+                    <td data-label="一次性总价" class="mono"><strong>{plan.oneTimePrice || '—'}</strong></td>
+                    <td data-label="一次性总流量">{plan.oneTimeTraffic || '待核实'}</td>
+                    <td data-label="倍率" class="mono">{plan.multiplier}</td>
+                    <td data-label="核验状态">
+                      <span class={`tag ${plan.dataStatus === 'CONFLICT' ? 'tag--accent' : ''}`}>
+                        {DATA_STATUS_LABELS[plan.dataStatus]}
+                      </span>
+                    </td>
+                    <td data-label="官方注册">
+                      <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer" class="price-link">
+                        官方注册 ↗
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .price-compare {
+    display: grid;
+    gap: 28px;
+  }
+
+  .price-compare__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+  }
+
+  .price-compare__disclaimer {
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+  }
+
+  .price-group__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .price-group__head h3 {
+    font-size: 1.08rem;
+  }
+
+  .price-group__count {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .price-brand-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .price-brand-cell img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    border: 1px solid var(--border-hairline);
+    border-radius: 3px;
+    padding: 2px;
+    background: var(--bg-surface);
+    flex-shrink: 0;
+  }
+
+  .price-brand-cell strong {
+    font-size: 0.9rem;
+    color: var(--ink-primary);
+  }
+
+  .price-brand-cell em {
+    font-style: normal;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-left: 5px;
+  }
+
+  .price-brand-cell:hover strong {
+    color: var(--accent);
+  }
+
+  .conflict-inline {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--accent);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  .price-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .price-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 860px) {
+    .price-table thead {
+      display: none;
+    }
+
+    .price-table,
+    .price-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .price-row {
+      display: block;
+      padding: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .price-row td {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 6px 0;
+      border: none;
+      text-align: right;
+    }
+
+    .price-row td::before {
+      content: attr(data-label);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+      text-align: left;
+    }
+  }
+</style>

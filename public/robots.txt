@@ -1,0 +1,5 @@
+# jichangmax.cc - Robots Configuration (Production Release V1.0)
+User-agent: *
+Allow: /
+
+Sitemap: https://jichangmax.cc/sitemap-index.xml

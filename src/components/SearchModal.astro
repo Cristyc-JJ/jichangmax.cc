@@ -1,0 +1,305 @@
+---
+import { HOT_KEYWORDS } from '@config/site';
+---
+
+<dialog id="max-search-modal" class="search-modal" aria-label="全站搜索">
+  <div class="search-modal__box">
+    <div class="search-modal__head">
+      <span class="search-modal__title mono">SEARCH / 全站检索</span>
+      <button type="button" class="search-modal__close mono" data-close-search>ESC</button>
+    </div>
+
+    <div class="search-modal__body">
+      <div id="pagefind-container"></div>
+      <div id="search-fallback" class="search-fallback">
+        <label class="search-fallback__label" for="fallback-search-input">
+          输入关键词检索机场推荐、排行榜、品牌档案或教程
+        </label>
+        <input
+          id="fallback-search-input"
+          type="search"
+          class="search-fallback__input"
+          placeholder="例如：机场推荐、月付、1x倍率、IPLC、Clash Verge Rev..."
+        />
+        <div class="search-fallback__tags">
+          {
+            HOT_KEYWORDS.map((kw) => (
+              <a href={kw.href} class="search-tag">
+                {kw.label}
+              </a>
+            ))
+          }
+        </div>
+        <div id="fallback-search-results" class="search-fallback__results"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const modal = document.getElementById('max-search-modal') as HTMLDialogElement | null;
+  const openBtns = document.querySelectorAll('[data-open-search]');
+  const closeBtn = document.querySelector('[data-close-search]');
+  const fallbackWrap = document.getElementById('search-fallback');
+  const fallbackInput = document.getElementById('fallback-search-input') as HTMLInputElement | null;
+  const fallbackResults = document.getElementById('fallback-search-results');
+
+  const quickIndex = [
+    { title: '2026机场推荐清单', url: '/jichang-tuijian/', desc: '先看重点品牌与按需推荐建议' },
+    { title: '2026机场排行榜', url: '/jichang-paihangbang/', desc: '机场排行榜总表与评分依据说明' },
+    { title: '机场品牌数据库', url: '/brands/', desc: '统一数据源管理的全部品牌档案目录' },
+    { title: '机场品牌深度评测', url: '/jichang-pingce/', desc: '五维核验标准与品牌独立评测报告' },
+    { title: '机场套餐比较', url: '/jichang-taocan/', desc: '月付、年付、一次性流量包结构对比' },
+    { title: '机场套餐价格比较', url: '/jichang-jiage/', desc: '区分真实月付、年付折算与每GB成本' },
+    { title: '机场选购指南', url: '/xuangou-zhinan/', desc: '新手选机场、稳定、月付、大流量与1x倍率' },
+    { title: 'Clash Verge Rev 入门教程', url: '/clients/clash-verge-rev/', desc: 'Windows/macOS 订阅导入与规则配置' },
+    { title: 'Shadowrocket 小火箭使用指南', url: '/clients/shadowrocket/', desc: 'iOS 端订阅导入与全局路由设置' },
+    { title: 'IPLC 与 IEPL 专线区别', url: '/knowledge/iplc-vs-iepl/', desc: '跨境专线原理、延迟差异与适用场景' },
+    { title: '节点连接失败怎么办', url: '/fix/jiedian-lianjie-shibai/', desc: '五步排查系统时间、套餐、订阅与端口' },
+    { title: '常见问题 FAQ', url: '/faq/', desc: '机场选购与使用高频问答' },
+  ];
+
+  let pagefindLoaded = false;
+
+  async function initPagefind(prefill = '') {
+    if (pagefindLoaded) {
+      const pfInput = document.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+      if (pfInput && prefill) {
+        pfInput.value = prefill;
+        pfInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      pfInput?.focus();
+      return;
+    }
+    pagefindLoaded = true;
+    try {
+      const pfCss = document.createElement('link');
+      pfCss.rel = 'stylesheet';
+      pfCss.href = '/pagefind/pagefind-ui.css';
+      document.head.appendChild(pfCss);
+
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = '/pagefind/pagefind-ui.js';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Pagefind UI unavailable'));
+        document.head.appendChild(script);
+      });
+
+      const PagefindUI = (window as unknown as { PagefindUI?: new (opts: Record<string, unknown>) => unknown }).PagefindUI;
+      if (PagefindUI) {
+        new PagefindUI({
+          element: '#pagefind-container',
+          showSubResults: true,
+          translations: {
+            placeholder: '搜索机场推荐、排行榜、品牌、套餐或教程...',
+            zero_results: '未找到与 [SEARCH_TERM] 相关的内容',
+          },
+        });
+        if (fallbackWrap) fallbackWrap.style.display = 'none';
+        setTimeout(() => {
+          const pfInput = document.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+          if (pfInput && prefill) {
+            pfInput.value = prefill;
+            pfInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          pfInput?.focus();
+        }, 60);
+      }
+    } catch {
+      // Keep fallback index in dev mode
+    }
+  }
+
+  function renderFallback(query: string) {
+    if (!fallbackResults) return;
+    const q = query.trim().toLowerCase();
+    const matched = q
+      ? quickIndex.filter(
+          (item) =>
+            item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q)
+        )
+      : quickIndex.slice(0, 6);
+
+    fallbackResults.innerHTML = matched.length
+      ? matched
+          .map(
+            (item) =>
+              `<a class="fallback-item" href="${item.url}"><strong>${item.title}</strong><span>${item.desc}</span></a>`
+          )
+          .join('')
+      : `<div class="fallback-empty">未匹配到“${query}”，可尝试“排行榜”“月付”“Clash”或“IPLC”。</div>`;
+  }
+
+  function openSearch(prefill = '') {
+    if (!modal) return;
+    modal.showModal();
+    initPagefind(prefill);
+    renderFallback(prefill);
+    if (fallbackInput) {
+      fallbackInput.value = prefill;
+      fallbackInput.focus();
+    }
+  }
+
+  openBtns.forEach((btn) => btn.addEventListener('click', () => openSearch()));
+  closeBtn?.addEventListener('click', () => modal?.close());
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) modal.close();
+  });
+
+  fallbackInput?.addEventListener('input', (e) => {
+    renderFallback((e.target as HTMLInputElement).value);
+  });
+
+  document.addEventListener('jichangmax:search', (e) => {
+    const detail = (e as CustomEvent<{ query?: string }>).detail;
+    openSearch(detail?.query || '');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (
+      e.key === '/' &&
+      document.activeElement?.tagName !== 'INPUT' &&
+      document.activeElement?.tagName !== 'TEXTAREA'
+    ) {
+      e.preventDefault();
+      openSearch();
+    }
+  });
+</script>
+
+<style>
+  .search-modal {
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: 660px;
+    width: calc(100% - 24px);
+    margin: 9vh auto auto;
+  }
+
+  .search-modal::backdrop {
+    background: rgba(32, 33, 36, 0.45);
+  }
+
+  .search-modal__box {
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 20px 50px -20px rgba(32, 33, 36, 0.28);
+  }
+
+  .search-modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    background-color: var(--bg-page);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .search-modal__title {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  .search-modal__close {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-secondary);
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    font-size: 0.74rem;
+    cursor: pointer;
+  }
+
+  .search-modal__body {
+    padding: 18px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .search-fallback {
+    display: grid;
+    gap: 12px;
+  }
+
+  .search-fallback__label {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .search-fallback__input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    outline: none;
+  }
+
+  .search-fallback__input:focus {
+    border-color: var(--accent);
+  }
+
+  .search-fallback__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .search-tag {
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+  }
+
+  .search-tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .search-fallback__results {
+    display: grid;
+    gap: 6px;
+  }
+
+  :global(.fallback-item) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-page);
+  }
+
+  :global(.fallback-item:hover) {
+    border-color: var(--accent);
+  }
+
+  :global(.fallback-item strong) {
+    font-size: 0.9rem;
+    color: var(--ink-primary);
+  }
+
+  :global(.fallback-item span) {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.fallback-empty) {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    padding: 10px 4px;
+  }
+</style>

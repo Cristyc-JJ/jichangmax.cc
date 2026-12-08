@@ -1,0 +1,162 @@
+---
+import { DATA_STATUS_LABELS, type AirportRecord } from '@data/airports';
+
+export interface Props {
+  brands: AirportRecord[];
+  limit?: number;
+}
+
+const { brands, limit } = Astro.props;
+const items = limit ? brands.slice(0, limit) : brands;
+---
+
+<div class="review-list">
+  {
+    items.map((brand) => (
+      <article class="review-item">
+        <a href={`/reviews/${brand.slug}/`} class="review-item__cover" aria-label={`阅读${brand.nameCn}深度评测`}>
+          <img
+            src={brand.logo}
+            alt={brand.logoAlt}
+            width="44"
+            height="44"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="mono review-item__code">{brand.code}</span>
+        </a>
+
+        <div class="review-item__body">
+          <div class="review-item__meta">
+            <span class="review-item__brand">{brand.nameCn} {brand.nameEn}</span>
+            <span class="review-item__sep">·</span>
+            <time datetime={brand.updatedAt}>更新于 {brand.updatedAt}</time>
+            <span class="review-item__sep">·</span>
+            <span>{DATA_STATUS_LABELS[brand.provenance.overallStatus]}</span>
+          </div>
+          <h3>
+            <a href={`/reviews/${brand.slug}/`}>
+              {brand.nameCn}（{brand.nameEn}）深度评测：线路、套餐与选购分析
+            </a>
+          </h3>
+          <p>{brand.summary}</p>
+        </div>
+
+        <div class="review-item__action">
+          <a href={`/reviews/${brand.slug}/`} class="ed-more">阅读评测 →</a>
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-surface);
+    border-top: 2px solid var(--ink-primary);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .review-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 104px;
+    gap: 20px;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--border-hairline);
+    transition: background-color 120ms ease;
+  }
+
+  .review-item:last-child {
+    border-bottom: none;
+  }
+
+  .review-item:hover {
+    background-color: #fbfaf8;
+  }
+
+  .review-item__cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 82px;
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+  }
+
+  .review-item__cover img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  .review-item__code {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .review-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  .review-item__brand {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .review-item__sep {
+    color: var(--border-strong);
+  }
+
+  .review-item__body h3 {
+    font-size: 1.06rem;
+    margin-bottom: 6px;
+  }
+
+  .review-item__body h3 a:hover {
+    color: var(--accent);
+  }
+
+  .review-item__body p {
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .review-item__action {
+    text-align: right;
+  }
+
+  @media (max-width: 768px) {
+    .review-item {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 18px 16px;
+    }
+
+    .review-item__cover {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 10px;
+      height: auto;
+      width: fit-content;
+    }
+
+    .review-item__action {
+      text-align: left;
+    }
+  }
+</style>

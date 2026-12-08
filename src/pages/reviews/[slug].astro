@@ -1,0 +1,185 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ArticleMeta from '@components/ArticleMeta.astro';
+import SidebarBrands from '@components/SidebarBrands.astro';
+import { AIRPORTS, DATA_STATUS_LABELS, type AirportRecord } from '@data/airports';
+
+export function getStaticPaths() {
+  return AIRPORTS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportRecord;
+}
+
+const { brand } = Astro.props;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${brand.nameCn}（${brand.nameEn}）深度评测：线路、套餐与使用建议`,
+  description: brand.summary,
+  datePublished: brand.updatedAt,
+  dateModified: brand.updatedAt,
+  author: { '@type': 'Organization', name: '机场Max 编辑部' },
+};
+---
+
+<BaseLayout
+  title={`${brand.nameCn}（${brand.nameEn}）深度评测：线路架构、套餐价格与避坑分析 - 机场Max`}
+  description={`${brand.nameCn}（${brand.nameEn}）独立评测报告：整理线路架构、实际月付价格、倍率规则、协议支持与资料核验状态。`}
+  type="article"
+  publishedAt={brand.updatedAt}
+  updatedAt={brand.updatedAt}
+  schema={articleSchema}
+>
+  <section class="ed-section">
+    <div class="container">
+      <div class="review-layout">
+        <article class="review-wrap">
+          <Breadcrumb
+            items={[
+              { label: '首页', href: '/' },
+              { label: '品牌评测', href: '/jichang-pingce/' },
+              { label: `${brand.nameCn}评测` },
+            ]}
+          />
+
+          <div class="review-brand-bar">
+            <img src={brand.logo} alt={brand.logoAlt} width="44" height="44" />
+            <div>
+              <span class="mono" style="font-size:0.78rem;color:var(--accent);">
+                #{String(brand.rank).padStart(2, '0')} · {brand.recommendationLevel}
+              </span>
+              <h1 class="review-h1">{brand.nameCn}（{brand.nameEn}）深度评测</h1>
+            </div>
+          </div>
+
+          <p class="review-lead">{brand.positioning}</p>
+
+          <ArticleMeta
+            category={DATA_STATUS_LABELS[brand.provenance.overallStatus]}
+            publishedAt={brand.updatedAt}
+            updatedAt={brand.updatedAt}
+            readingTime="5 分钟"
+          />
+
+          <div class="editorial-note">
+            <span class="editorial-note__label">评测核心结论</span>
+            <p>
+              <strong>{brand.nameCn}（{brand.nameEn}）</strong>月付参考起价 <strong>{brand.monthlyStartingPrice}</strong>，线路为 <strong>{brand.network.routeSummary}</strong>，倍率标注 <strong>{brand.network.multiplierSummary}</strong>。本站尚未进行独立测速实测，建议首次以月付结合本地宽带实际验证。
+            </p>
+          </div>
+
+          <div class="prose">
+            <h2>一、品牌定位与架构概述</h2>
+            {brand.detailedIntro.map((p) => <p>{p}</p>)}
+
+            <h2>二、套餐结构与价格核验</h2>
+            <p>{brand.monthlyPriceNote}。当前资料状态：{DATA_STATUS_LABELS[brand.provenance.price.status]}（来源：{brand.provenance.price.source}，核验日期：{brand.provenance.price.verifiedAt}）。</p>
+            {brand.provenance.conflictSummary && <blockquote>{brand.provenance.conflictSummary}</blockquote>}
+
+            <h2>三、线路、协议与客户端兼容性</h2>
+            <p>
+              参考资料显示线路为 {brand.network.routeSummary}，节点规模 {brand.network.nodeCount}；协议记录：{brand.protocols.supported.join(' / ')}；支持主流客户端：{brand.protocols.clients.join('、')}。
+            </p>
+
+            <h2>四、参考特点与已知限制</h2>
+            <h3>值得关注的方面</h3>
+            <ul>{brand.service.pros.map((p) => <li>{p}</li>)}</ul>
+            <h3>限制与购买前须知</h3>
+            <ul>
+              {brand.service.limits.map((l) => <li>{l}</li>)}
+              {brand.service.prePurchaseNotes.map((n) => <li>{n}</li>)}
+            </ul>
+          </div>
+
+          <div class="review-foot">
+            <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">
+              前往 {brand.nameCn} 官方注册入口 ↗
+            </a>
+            <a href={`/brands/${brand.slug}/`} class="btn btn--outline btn--sm">查看完整品牌档案</a>
+            <a href="/jichang-pingce/" class="btn btn--ghost btn--sm">返回评测列表</a>
+          </div>
+        </article>
+
+        <aside class="review-aside">
+          <SidebarBrands />
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .review-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 780px) 286px;
+    justify-content: space-between;
+    gap: 36px;
+    align-items: start;
+  }
+
+  .review-wrap {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: clamp(22px, 3.5vw, 44px);
+  }
+
+  .review-brand-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .review-brand-bar img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    background: var(--bg-surface);
+    flex-shrink: 0;
+  }
+
+  .review-h1 {
+    font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+  }
+
+  .review-lead {
+    font-size: 0.96rem;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+  }
+
+  .review-foot {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .review-aside {
+    position: sticky;
+    top: 84px;
+  }
+
+  @media (max-width: 1020px) {
+    .review-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .review-aside {
+      position: static;
+    }
+  }
+</style>

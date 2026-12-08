@@ -1,0 +1,421 @@
+---
+import { SITE } from '@config/site';
+import { AIRPORTS } from '@data/airports';
+
+const leadBrand = AIRPORTS[0]; // 01 边缘节点 EdgeNova
+---
+
+<section class="ed-hero">
+  <div class="container">
+    <div class="ed-hero__grid">
+      <!-- Left: Editorial Headline & Positioning -->
+      <div class="ed-hero__left">
+        <div class="ed-hero__eyebrow">
+          <span class="ed-hero__rule" aria-hidden="true"></span>
+          <span class="mono ed-hero__kicker">{SITE.kicker}</span>
+        </div>
+
+        <h1 class="ed-hero__title">
+          <span class="ed-hero__accent">2026机场推荐指南：</span>机场排行榜、12家品牌评测、套餐价格对比与选购攻略
+        </h1>
+
+        <p class="ed-hero__lead">
+          机场Max专注于中文机场推荐、机场排行榜、品牌深度评测与套餐价格比较，持续整理机场品牌、线路架构、节点地区、协议支持及订阅套餐资料，帮助用户了解不同机场服务的特点与差异，找到更适合自己网络环境和使用需求的选择。
+        </p>
+
+        <div class="ed-hero__actions">
+          <a href="/jichang-tuijian/" class="btn btn--primary">查看机场推荐</a>
+          <a href="/rankings/" class="btn btn--outline">2026机场排行榜</a>
+          <a href="/plans/" class="btn btn--outline">套餐价格对比</a>
+          <a href="/brands/" class="btn btn--ghost">全部 {AIRPORTS.length} 家品牌 →</a>
+        </div>
+
+        <div class="ed-hero__meta">
+          <span>统一收录 {AIRPORTS.length} 家品牌档案</span>
+          <span class="ed-hero__dot" aria-hidden="true">·</span>
+          <span>区分实际月付 / 年付折算 / 一次性</span>
+          <span class="ed-hero__dot" aria-hidden="true">·</span>
+          <span class="mono">更新于 {SITE.updatedAt}</span>
+        </div>
+      </div>
+
+      <!-- Right: Primary Spotlight — 仅放第一主推：边缘节点 EdgeNova -->
+      <aside class="ed-hero__panel" aria-label="全站第一主推品牌：边缘节点">
+        <div class="hero-panel__head">
+          <div>
+            <span class="mono hero-panel__kicker">PRIMARY PICK / 01</span>
+            <h2 class="hero-panel__title">全站第一主推品牌</h2>
+          </div>
+          <a href="/rankings/" class="ed-more hero-panel__all">全部 {AIRPORTS.length} 家 →</a>
+        </div>
+
+        <div class="hero-lead-card">
+          <div class="hero-lead-card__top">
+            <a href={`/brands/${leadBrand.slug}/`} class="hero-lead-card__logo">
+              <img
+                src={leadBrand.logo}
+                alt={leadBrand.logoAlt}
+                width="48"
+                height="48"
+                decoding="async"
+              />
+            </a>
+            <div class="hero-lead-card__id">
+              <span class="hero-lead-card__badge">{leadBrand.recommendationLevel}</span>
+              <a href={`/brands/${leadBrand.slug}/`} class="hero-lead-card__name">
+                <strong>{leadBrand.nameCn}</strong>
+                <span class="mono">{leadBrand.nameEn}</span>
+              </a>
+              <p class="hero-lead-card__pos">{leadBrand.positioning}</p>
+            </div>
+          </div>
+
+          <p class="hero-lead-card__desc">{leadBrand.detailedIntro[0]}</p>
+
+          <dl class="hero-lead-card__specs">
+            <div>
+              <dt>月付起价</dt>
+              <dd class="mono">{leadBrand.monthlyStartingPrice}</dd>
+            </div>
+            <div>
+              <dt>标准流量</dt>
+              <dd>{leadBrand.representativeTraffic}</dd>
+            </div>
+            <div>
+              <dt>线路架构</dt>
+              <dd>全线 IPLC 专线</dd>
+            </div>
+            <div>
+              <dt>流量倍率</dt>
+              <dd class="mono">1x</dd>
+            </div>
+          </dl>
+
+          <div class="hero-lead-card__actions">
+            <a
+              href={leadBrand.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--primary"
+              style="width: 100%;"
+            >
+              前往边缘节点官方注册 ↗
+            </a>
+            <div class="hero-lead-card__sublinks">
+              <a href={`/brands/${leadBrand.slug}/`}>查看品牌详情</a>
+              <span>·</span>
+              <a href={`/reviews/${leadBrand.slug}/`}>阅读深度评测 →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-panel__foot">
+          <span>其余品牌请见下方次级推荐与完整目录</span>
+          <a href="/plans/" class="hero-panel__plan-link">套餐对比 →</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ed-hero {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+    padding-block: clamp(36px, 4.8vw, 60px);
+  }
+
+  .ed-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.82fr);
+    gap: clamp(28px, 3.8vw, 48px);
+    align-items: start;
+  }
+
+  .ed-hero__left,
+  .ed-hero__panel {
+    min-width: 0;
+  }
+
+  .ed-hero__left {
+    display: flex;
+    flex-direction: column;
+    padding-top: 4px;
+  }
+
+  .ed-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .ed-hero__rule {
+    width: 26px;
+    height: 2px;
+    background-color: var(--accent);
+    display: inline-block;
+  }
+
+  .ed-hero__kicker {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .ed-hero__title {
+    font-size: clamp(1.95rem, 3.3vw, 2.85rem);
+    line-height: 1.24;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.025em;
+    margin-bottom: 20px;
+  }
+
+  .ed-hero__accent {
+    color: var(--accent);
+  }
+
+  .ed-hero__lead {
+    font-size: clamp(0.95rem, 1.12vw, 1.02rem);
+    color: var(--ink-secondary);
+    line-height: 1.82;
+    max-width: 610px;
+    margin-bottom: 26px;
+  }
+
+  .ed-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .ed-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-hairline);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .ed-hero__dot {
+    color: var(--border-strong);
+  }
+
+  /* Right Primary Brand Panel (EdgeNova Only) */
+  .ed-hero__panel {
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-hairline);
+    border-top: 2px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+  }
+
+  .hero-panel__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .hero-panel__kicker {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .hero-panel__title {
+    font-size: 1.06rem;
+  }
+
+  .hero-panel__all {
+    font-size: 0.84rem;
+  }
+
+  .hero-lead-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+  }
+
+  .hero-lead-card__top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .hero-lead-card__logo {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    padding: 5px;
+  }
+
+  .hero-lead-card__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .hero-lead-card__id {
+    min-width: 0;
+  }
+
+  .hero-lead-card__badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 3px;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .hero-lead-card__name {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-bottom: 3px;
+  }
+
+  .hero-lead-card__name strong {
+    font-size: 1.18rem;
+    color: var(--ink-primary);
+  }
+
+  .hero-lead-card__name span {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .hero-lead-card__name:hover strong {
+    color: var(--accent);
+  }
+
+  .hero-lead-card__pos {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .hero-lead-card__desc {
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    line-height: 1.68;
+    margin-bottom: 14px;
+  }
+
+  .hero-lead-card__specs {
+    margin: 0 0 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 12px 14px;
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  .hero-lead-card__specs dt {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
+  }
+
+  .hero-lead-card__specs dd {
+    margin: 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .hero-lead-card__actions {
+    display: grid;
+    gap: 10px;
+  }
+
+  .hero-lead-card__sublinks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 0.83rem;
+    color: var(--ink-muted);
+  }
+
+  .hero-lead-card__sublinks a {
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .hero-lead-card__sublinks a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hero-panel__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-hairline);
+    font-size: 0.77rem;
+    color: var(--ink-muted);
+  }
+
+  .hero-panel__plan-link {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .hero-panel__plan-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 1020px) {
+    .ed-hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+
+    .ed-hero__lead {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ed-hero__title {
+      font-size: 1.82rem;
+      line-height: 1.28;
+    }
+
+    .ed-hero__actions .btn {
+      flex: 1 1 auto;
+    }
+  }
+</style>

@@ -1,0 +1,395 @@
+---
+import type { AirportRecord } from '@data/airports';
+
+export interface Props {
+  brands: AirportRecord[];
+  showFilter?: boolean;
+  showSearch?: boolean;
+}
+
+const { brands, showFilter = true, showSearch = false } = Astro.props;
+const routeOptions = ['全部线路', 'IPLC', 'IEPL', 'BGP', '中转线路'];
+const protocolOptions = ['全部协议', 'Shadowsocks', 'Trojan', 'VLESS', 'Hysteria 2'];
+const planOptions = ['全部套餐', '月付', '年付', '一次性'];
+---
+
+<div class="brand-dir" data-brand-directory>
+  {
+    (showSearch || showFilter) && (
+      <div class="brand-dir__toolbar">
+        {showSearch && (
+          <div class="dir-search-wrap">
+            <label for="dir-brand-search" class="sr-only">搜索机场中文名、英文名或别名</label>
+            <input
+              id="dir-brand-search"
+              type="search"
+              class="dir-search-input"
+              placeholder="搜索中文品牌名、英文名或别名（如：边缘节点、EdgeNova、光年梯、Kosing）..."
+              data-dir-search
+            />
+          </div>
+        )}
+
+        {showFilter && (
+          <div class="dir-selects">
+            <label class="dir-select-group">
+              <span>线路</span>
+              <select data-dir-route>
+                {routeOptions.map((o) => <option value={o}>{o}</option>)}
+              </select>
+            </label>
+            <label class="dir-select-group">
+              <span>协议</span>
+              <select data-dir-protocol>
+                {protocolOptions.map((o) => <option value={o}>{o}</option>)}
+              </select>
+            </label>
+            <label class="dir-select-group">
+              <span>套餐</span>
+              <select data-dir-plan>
+                {planOptions.map((o) => <option value={o}>{o}</option>)}
+              </select>
+            </label>
+            <button type="button" class="btn btn--outline btn--sm" data-dir-reset>重置</button>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  <div class="brand-dir__count" data-dir-count>
+    当前显示 <strong>{brands.length}</strong> / {brands.length} 家品牌（保持固定推荐展示顺序）
+  </div>
+
+  <div class="brand-dir__list">
+    {
+      brands.map((brand) => (
+        <div
+          class="dir-row"
+          data-dir-row
+          data-search-text={`${brand.nameCn} ${brand.nameEn} ${brand.aliases.join(' ')} ${brand.positioning}`.toLowerCase()}
+          data-routes={brand.network.routeTags.join(',')}
+          data-protocols={brand.protocols.supported.join(',')}
+          data-plans={brand.planTypesAvailable.join(',')}
+        >
+          <span class="dir-row__rank mono">{String(brand.rank).padStart(2, '0')}</span>
+
+          <a href={`/brands/${brand.slug}/`} class="dir-row__brand">
+            <span class="dir-row__logo">
+              <img
+                src={brand.logo}
+                alt={brand.logoAlt}
+                width="34"
+                height="34"
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+            <span class="dir-row__name">
+              <strong>
+                {brand.nameCn} <em class="mono">{brand.nameEn}</em>
+              </strong>
+              <span class="dir-row__pos">{brand.positioning}</span>
+            </span>
+          </a>
+
+          <span class="dir-row__meta">
+            <span class="mono dir-row__price">{brand.monthlyStartingPrice}</span>
+            <span class="dir-row__route">{brand.network.routeTags.join(' / ')}</span>
+          </span>
+
+          <span class="dir-row__actions">
+            <a href={`/brands/${brand.slug}/`} class="dir-link">详情</a>
+            <span class="dir-sep">·</span>
+            <a
+              href={brand.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dir-link dir-link--reg"
+            >
+              注册 ↗
+            </a>
+          </span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="brand-dir__empty" data-dir-empty hidden>
+    未找到符合当前筛选条件的机场品牌，请尝试重置筛选条件。
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-brand-directory]').forEach((wrap) => {
+    const searchInput = wrap.querySelector<HTMLInputElement>('[data-dir-search]');
+    const routeSel = wrap.querySelector<HTMLSelectElement>('[data-dir-route]');
+    const protoSel = wrap.querySelector<HTMLSelectElement>('[data-dir-protocol]');
+    const planSel = wrap.querySelector<HTMLSelectElement>('[data-dir-plan]');
+    const resetBtn = wrap.querySelector<HTMLButtonElement>('[data-dir-reset]');
+    const rows = Array.from(wrap.querySelectorAll<HTMLElement>('[data-dir-row]'));
+    const countEl = wrap.querySelector<HTMLElement>('[data-dir-count]');
+    const emptyEl = wrap.querySelector<HTMLElement>('[data-dir-empty]');
+
+    function applyFilter() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const route = routeSel?.value || '全部线路';
+      const proto = protoSel?.value || '全部协议';
+      const plan = planSel?.value || '全部套餐';
+
+      let visible = 0;
+      rows.forEach((row) => {
+        const text = row.dataset.searchText || '';
+        const routes = row.dataset.routes || '';
+        const protos = row.dataset.protocols || '';
+        const plans = row.dataset.plans || '';
+
+        const matchQ = !q || text.includes(q);
+        const matchRoute = route === '全部线路' || routes.includes(route);
+        const matchProto = proto === '全部协议' || protos.includes(proto);
+        const matchPlan = plan === '全部套餐' || plans.includes(plan);
+
+        const ok = matchQ && matchRoute && matchProto && matchPlan;
+        row.style.display = ok ? '' : 'none';
+        if (ok) visible++;
+      });
+
+      if (countEl) {
+        countEl.innerHTML = `当前显示 <strong>${visible}</strong> / ${rows.length} 家品牌（保持固定推荐展示顺序）`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+    routeSel?.addEventListener('change', applyFilter);
+    protoSel?.addEventListener('change', applyFilter);
+    planSel?.addEventListener('change', applyFilter);
+    resetBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      if (routeSel) routeSel.value = '全部线路';
+      if (protoSel) protoSel.value = '全部协议';
+      if (planSel) planSel.value = '全部套餐';
+      applyFilter();
+    });
+  });
+</script>
+
+<style>
+  .brand-dir__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  .dir-search-wrap {
+    flex: 1 1 280px;
+  }
+
+  .dir-search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  .dir-search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .dir-selects {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dir-select-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .dir-select-group select {
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .brand-dir__count {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+
+  .brand-dir__list {
+    background-color: var(--bg-surface);
+    border-top: 2px solid var(--ink-primary);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .dir-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1.8fr) 160px 108px;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-hairline);
+    transition: background-color 120ms ease;
+  }
+
+  .dir-row:last-child {
+    border-bottom: none;
+  }
+
+  .dir-row:hover {
+    background-color: #fbfaf8;
+  }
+
+  .dir-row__rank {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .dir-row__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .dir-row__logo {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    padding: 3px;
+  }
+
+  .dir-row__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .dir-row__name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .dir-row__name strong {
+    font-size: 0.94rem;
+    color: var(--ink-primary);
+  }
+
+  .dir-row__name em {
+    font-style: normal;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-left: 5px;
+  }
+
+  .dir-row__brand:hover strong {
+    color: var(--accent);
+  }
+
+  .dir-row__pos {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .dir-row__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .dir-row__price {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .dir-row__route {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .dir-row__status {
+    width: fit-content;
+    white-space: nowrap;
+  }
+
+  .dir-row__actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .dir-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .dir-link--reg {
+    color: var(--accent);
+  }
+
+  .dir-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .dir-sep {
+    color: var(--border-strong);
+    margin-inline: 5px;
+  }
+
+  .brand-dir__empty {
+    padding: 24px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  @media (max-width: 900px) {
+    .dir-row {
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: 10px 12px;
+    }
+
+    .dir-row__meta,
+    .dir-row__status {
+      display: none;
+    }
+  }
+</style>

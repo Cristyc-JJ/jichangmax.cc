@@ -1,0 +1,203 @@
+---
+import type { AirportRecord } from '@data/airports';
+
+export interface Props {
+  brand: AirportRecord;
+  hiddenByDefault?: boolean;
+}
+
+const { brand, hiddenByDefault = false } = Astro.props;
+const isTopThree = brand.rank <= 3;
+---
+
+<tr class={`ranking-row ${hiddenByDefault ? 'is-collapsed' : ''} ${isTopThree ? 'is-top3' : ''}`} data-ranking-row>
+  <td class="ranking-row__rank mono" data-label="排名">
+    <span>{String(brand.rank).padStart(2, '0')}</span>
+  </td>
+  <td class="ranking-row__brand" data-label="机场品牌">
+    <a href={`/brands/${brand.slug}/`} class="ranking-brand-link">
+      <span class="ranking-logo-box">
+        <img
+          src={brand.logo}
+          alt={brand.logoAlt}
+          width="32"
+          height="32"
+          loading="lazy"
+          decoding="async"
+        />
+      </span>
+      <span class="ranking-brand-text">
+        <strong>
+          {brand.nameCn}
+          <em class="mono">{brand.nameEn}</em>
+        </strong>
+        <span>{brand.positioning}</span>
+      </span>
+    </a>
+  </td>
+  <td class="mono ranking-row__price" data-label="月付参考价">
+    <strong>{brand.monthlyStartingPrice}</strong>
+    {brand.couponCode && <span class="ranking-coupon">码 {brand.couponCode}</span>}
+  </td>
+  <td data-label="月度流量">{brand.representativeTraffic}</td>
+  <td data-label="线路架构">{brand.network.routeSummary}</td>
+  <td data-label="倍率">{brand.network.multiplierSummary}</td>
+  <td class="ranking-row__detail" data-label="操作">
+    <a href={`/brands/${brand.slug}/`} class="ranking-action">详情</a>
+    <span class="ranking-sep">·</span>
+    <a
+      href={brand.registerUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="ranking-action ranking-action--reg"
+    >
+      注册 ↗
+    </a>
+  </td>
+</tr>
+
+<style>
+  .ranking-row.is-collapsed {
+    display: none;
+  }
+
+  .ranking-row.is-top3 td:first-child {
+    border-left: 2px solid var(--accent);
+  }
+
+  .ranking-row__rank span {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.96rem;
+  }
+
+  .ranking-brand-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ranking-logo-box {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    padding: 3px;
+  }
+
+  .ranking-logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ranking-brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ranking-brand-text strong {
+    font-size: 0.93rem;
+    color: var(--ink-primary);
+  }
+
+  .ranking-brand-text em {
+    font-style: normal;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-left: 6px;
+  }
+
+  .ranking-brand-link:hover strong {
+    color: var(--accent);
+  }
+
+  .ranking-brand-text span {
+    font-size: 0.77rem;
+    color: var(--ink-muted);
+  }
+
+  .ranking-row__price {
+    white-space: nowrap;
+  }
+
+  .ranking-coupon {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  .ranking-row__detail {
+    white-space: nowrap;
+  }
+
+  .ranking-action {
+    font-weight: 600;
+    color: var(--ink-secondary);
+    font-size: 0.85rem;
+  }
+
+  .ranking-action--reg {
+    color: var(--accent);
+  }
+
+  .ranking-action:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ranking-sep {
+    color: var(--border-strong);
+    margin-inline: 5px;
+  }
+
+  @media (max-width: 860px) {
+    .ranking-row {
+      display: block;
+      padding: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .ranking-row.is-top3 td:first-child {
+      border-left: none;
+    }
+
+    .ranking-row.is-top3 {
+      border-left: 3px solid var(--accent);
+    }
+
+    .ranking-row td {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 6px 0;
+      border: none;
+      text-align: right;
+    }
+
+    .ranking-row td::before {
+      content: attr(data-label);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+      text-align: left;
+    }
+
+    .ranking-brand-link {
+      justify-content: flex-end;
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,325 @@
+---
+import type { AirportRecord } from '@data/airports';
+
+export interface Props {
+  brand: AirportRecord;
+}
+
+const { brand } = Astro.props;
+---
+
+<article class="lead-brand" aria-label={`第一主推品牌：${brand.nameCn}`}>
+  <div class="lead-brand__body">
+    <!-- 1. 品牌身份区 -->
+    <div class="lead-brand__identity">
+      <a href={`/brands/${brand.slug}/`} class="lead-brand__logo">
+        <img
+          src={brand.logo}
+          alt={brand.logoAlt}
+          width="58"
+          height="58"
+          decoding="async"
+        />
+      </a>
+      <div class="lead-brand__title-col">
+        <div class="lead-brand__eyebrow">
+          <span class="mono lead-brand__num">01</span>
+          <span class="lead-brand__badge">{brand.recommendationLevel}</span>
+        </div>
+        <h2 class="lead-brand__name">
+          <a href={`/brands/${brand.slug}/`}>
+            {brand.nameCn}
+            <span class="mono lead-brand__en">{brand.nameEn}</span>
+          </a>
+        </h2>
+        <p class="lead-brand__pos">{brand.positioning}</p>
+      </div>
+    </div>
+
+    <!-- 2. 品牌介绍区 -->
+    <div class="lead-brand__intro">
+      <p>{brand.detailedIntro[0]}</p>
+      <ul class="lead-brand__points">
+        {brand.highlights.slice(0, 3).map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+    <!-- 3. 关键资料区 -->
+    <dl class="lead-brand__specs">
+      <div>
+        <dt>月付参考起价</dt>
+        <dd class="mono">{brand.monthlyStartingPrice}</dd>
+      </div>
+      <div>
+        <dt>标准月度流量</dt>
+        <dd>{brand.representativeTraffic}</dd>
+      </div>
+      <div>
+        <dt>线路架构</dt>
+        <dd>{brand.network.routeSummary.replace('（参考资料）', '')}</dd>
+      </div>
+      <div>
+        <dt>流量倍率</dt>
+        <dd>{brand.network.multiplierSummary.replace('（参考资料）', '')}</dd>
+      </div>
+      <div>
+        <dt>覆盖地区</dt>
+        <dd>{brand.network.nodeRegions.slice(0, 4).join(' / ')}</dd>
+      </div>
+      <div>
+        <dt>兼容客户端</dt>
+        <dd>{brand.protocols.clients.slice(0, 3).join(' / ')}</dd>
+      </div>
+    </dl>
+
+    <p class="lead-brand__note">
+      注：年付及不限时套餐档位以官方实时页面为准，首次体验建议从标准月付起步结合本地宽带验证。
+    </p>
+  </div>
+
+  <!-- 4. 操作入口区 -->
+  <div class="lead-brand__actions">
+    <div class="lead-brand__cta-box">
+      <span class="mono lead-brand__cta-label">OFFICIAL ENTRY</span>
+      <p class="lead-brand__cta-price mono">
+        <strong>{brand.monthlyStartingPrice}</strong>
+        <span>起 · {brand.representativeTraffic}</span>
+      </p>
+      <a
+        href={brand.registerUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--primary lead-brand__reg"
+      >
+        前往边缘节点官方注册 ↗
+      </a>
+      <a href={`/brands/${brand.slug}/`} class="btn btn--outline lead-brand__sub-btn">
+        查看完整品牌详情
+      </a>
+      <a href={`/reviews/${brand.slug}/`} class="lead-brand__review-link">
+        阅读边缘节点深度评测 →
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .lead-brand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 236px;
+    gap: 28px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: clamp(22px, 2.8vw, 32px);
+  }
+
+  .lead-brand__body {
+    min-width: 0;
+  }
+
+  .lead-brand__identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .lead-brand__logo {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    padding: 6px;
+  }
+
+  .lead-brand__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .lead-brand__title-col {
+    min-width: 0;
+  }
+
+  .lead-brand__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .lead-brand__num {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .lead-brand__badge {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  .lead-brand__name {
+    font-size: clamp(1.4rem, 2.1vw, 1.72rem);
+    margin-bottom: 4px;
+  }
+
+  .lead-brand__name a:hover {
+    color: var(--accent);
+  }
+
+  .lead-brand__en {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-left: 8px;
+  }
+
+  .lead-brand__pos {
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+  }
+
+  .lead-brand__intro p {
+    font-size: 0.96rem;
+    color: var(--ink-primary);
+    line-height: 1.78;
+    margin-bottom: 12px;
+  }
+
+  .lead-brand__points {
+    margin: 0 0 20px;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .lead-brand__specs {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 20px;
+    padding: 16px 18px;
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  .lead-brand__specs dt {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-bottom: 3px;
+  }
+
+  .lead-brand__specs dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .lead-brand__note {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .lead-brand__actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    border-left: 1px solid var(--border-hairline);
+    padding-left: 24px;
+  }
+
+  .lead-brand__cta-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lead-brand__cta-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .lead-brand__cta-price {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 10px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .lead-brand__cta-price strong {
+    font-size: 1.5rem;
+    color: var(--ink-primary);
+    line-height: 1.1;
+  }
+
+  .lead-brand__cta-price span {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .lead-brand__reg,
+  .lead-brand__sub-btn {
+    width: 100%;
+  }
+
+  .lead-brand__review-link {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: center;
+    padding-top: 6px;
+  }
+
+  .lead-brand__review-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .lead-brand {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .lead-brand__actions {
+      border-left: none;
+      border-top: 1px solid var(--border-hairline);
+      padding-left: 0;
+      padding-top: 18px;
+    }
+
+    .lead-brand__specs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .lead-brand__specs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

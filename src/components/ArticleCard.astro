@@ -1,0 +1,75 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  href: string;
+  category: string;
+  updatedAt: string;
+  readingTime?: string;
+}
+
+const { title, description, href, category, updatedAt, readingTime } = Astro.props;
+---
+
+<article class="ed-article-row">
+  <div class="ed-article-row__meta">
+    <span class="tag">{category}</span>
+    <time datetime={updatedAt} class="mono">{updatedAt}</time>
+    {readingTime && <span>{readingTime}</span>}
+  </div>
+  <h3>
+    <a href={href}>{title}</a>
+  </h3>
+  <p>{description}</p>
+  <a href={href} class="ed-article-row__more">阅读全文 →</a>
+</article>
+
+<style>
+  .ed-article-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .ed-article-row:last-child {
+    border-bottom: none;
+  }
+
+  .ed-article-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .ed-article-row h3 {
+    font-size: 1.12rem;
+  }
+
+  .ed-article-row h3 a:hover {
+    color: var(--accent);
+  }
+
+  .ed-article-row p {
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .ed-article-row__more {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent);
+    width: fit-content;
+    margin-top: 2px;
+  }
+
+  .ed-article-row__more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

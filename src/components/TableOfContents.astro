@@ -1,0 +1,69 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+export interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 0 && (
+    <nav class="ed-toc" aria-label="本文目录">
+      <div class="ed-toc__title mono">ON THIS PAGE / 本文目录</div>
+      <ol class="ed-toc__list">
+        {items.map((h) => (
+          <li class={`ed-toc__depth-${h.depth}`}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  .ed-toc {
+    padding: 18px 20px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  .ed-toc__title {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .ed-toc__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    font-size: 0.86rem;
+  }
+
+  .ed-toc__depth-3 {
+    padding-left: 14px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .ed-toc__list a {
+    color: var(--ink-secondary);
+    line-height: 1.45;
+    display: block;
+  }
+
+  .ed-toc__list a:hover {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+import type { AirportRecord } from '@data/airports';
+import RankingRow from './RankingRow.astro';
+
+export interface Props {
+  brands: AirportRecord[];
+  initialVisible?: number;
+  tableId?: string;
+}
+
+const { brands, initialVisible = 12, tableId = 'ranking-table' } = Astro.props;
+const hasMore = brands.length > initialVisible;
+---
+
+<div class="ranking-table-block" data-ranking-container={tableId}>
+  <div class="ed-table-wrap">
+    <table class="ed-table ranking-table">
+      <thead>
+        <tr>
+          <th style="width: 58px;">排名</th>
+          <th>品牌 Logo / 机场名称</th>
+          <th style="width: 108px;">月付参考价</th>
+          <th>月度流量</th>
+          <th>线路架构</th>
+          <th style="width: 96px;">倍率</th>
+          <th style="width: 112px;">详情 / 注册</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          brands.map((brand, idx) => (
+            <RankingRow brand={brand} hiddenByDefault={idx >= initialVisible} />
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ranking-table-foot">
+    <span class="ranking-table-note">
+      按机场Max 固定推荐展示顺序排列（共 {brands.length} 家品牌），不代表经独立测速验证的性能排名；价格均标注参考资料状态，下单以官网为准。
+    </span>
+    {
+      hasMore && (
+        <button
+          type="button"
+          class="btn btn--outline btn--sm"
+          data-expand-ranking={tableId}
+          data-initial={String(initialVisible)}
+          data-expanded="false"
+        >
+          展开全部 {brands.length} 家品牌
+        </button>
+      )
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-expand-ranking]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.expandRanking;
+      const initial = Number(btn.dataset.initial || '6');
+      const container = document.querySelector(`[data-ranking-container="${id}"]`);
+      if (!container) return;
+      const expanded = btn.dataset.expanded === 'true';
+      const rows = container.querySelectorAll<HTMLElement>('[data-ranking-row]');
+
+      rows.forEach((row, idx) => {
+        if (idx >= initial) {
+          row.classList.toggle('is-collapsed', expanded);
+        }
+      });
+
+      btn.dataset.expanded = expanded ? 'false' : 'true';
+      btn.textContent = expanded ? `展开全部 ${rows.length} 家品牌` : '收起部分品牌';
+    });
+  });
+</script>
+
+<style>
+  .ranking-table-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+    border-left: 1px solid var(--border-hairline);
+    border-right: 1px solid var(--border-hairline);
+  }
+
+  .ranking-table-note {
+    font-size: 0.81rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 860px) {
+    .ranking-table thead {
+      display: none;
+    }
+
+    .ranking-table,
+    .ranking-table tbody {
+      display: block;
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('knowledge');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  seoTitle={entry.data.seoTitle}
+  description={entry.data.description}
+  answerFirst={entry.data.answerFirst}
+  category={entry.data.category}
+  sectionLabel="网络知识"
+  sectionHref="/knowledge/"
+  updatedAt={entry.data.updatedAt}
+  readingTime={entry.data.readingTime}
+  tags={entry.data.tags}
+  headings={headings}
+  relatedLinks={entry.data.relatedLinks}
+>
+  <Content />
+</ArticleLayout>

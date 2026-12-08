@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@config/site';
+---
+
+<BaseLayout
+  title="关于机场Max｜机场推荐、品牌评测与套餐资料整理平台 - 机场Max"
+  description="了解机场Max（jichangmax.cc）的品牌定位、内容范围、资料整理流程、内容真实性原则与更新机制。"
+>
+  <section class="ed-section">
+    <div class="container">
+      <div class="policy-wrap">
+        <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '关于机场Max' }]} />
+        <span class="ed-kicker">ABOUT US / 关于机场Max</span>
+        <h1 class="policy-h1">关于机场Max（{SITE.nameEn}）</h1>
+        <p class="policy-lead">
+          {SITE.nameCn}（{SITE.domain}）是一个专注于中文机场推荐、机场排行榜、机场品牌资料、套餐价格比较、网络线路知识和客户端使用教程的内容门户。
+        </p>
+
+        <div class="prose">
+          <h2>我们是谁</h2>
+          <p>
+            面对市面上层出不穷的代理服务与参差不齐的推广信息，普通用户往往很难快速分辨真实月付价格、节点倍率、IPLC/IEPL 线路架构以及客户端兼容情况。机场Max以“极简编辑部 + 机场品牌索引”为核心理念，致力于将零散信息结构化，提供清晰、克制、易于横向对比的选购参考。
+          </p>
+
+          <h2>我们提供什么</h2>
+          <ol>
+            <li><strong>机场推荐</strong>：明确主次层级，以边缘节点作为全站重点主推品牌，极连云与光年梯作为次级推荐，其余品牌归入完整目录。</li>
+            <li><strong>机场排行榜</strong>：统一展示 12 家收录品牌的固定推荐序列与关键参数对照表。</li>
+            <li><strong>机场品牌资料库</strong>：支持按中英文名/别名检索，以及按线路、协议、套餐周期筛选。</li>
+            <li><strong>套餐价格比较</strong>：严格按“月付 → 年付 → 一次性”分列对比，拒绝混淆年付折算与真实月付。</li>
+            <li><strong>品牌评测</strong>：为每家品牌提供独立档案与评测分析，诚实标注数据来源与已知限制。</li>
+            <li><strong>网络线路知识、客户端教程与故障排查</strong>：覆盖 IPLC/IEPL/BGP 科普、Clash Verge Rev / Mihomo / Shadowrocket / sing-box 全平台教程与常见排障清单。</li>
+          </ol>
+
+          <h2>我们如何整理资料与内容原则</h2>
+          <p>全站所有页面均读取同一份 TypeScript 品牌数据库，确保价格、流量、线路与注册入口跨页一致。我们坚持以下六条底线：</p>
+          <ul>
+            <li>不伪造独立测速数据与延迟截图。</li>
+            <li>不编造未核实的套餐价格或虚假折扣。</li>
+            <li>不虚构用户评价或虚假评分（不输出虚假 AggregateRating）。</li>
+            <li>不夸大线路能力，不使用“绝对稳定”“永不跑路”等绝对化用语。</li>
+            <li>不将第三方公开参考资料直接描述为品牌官方承诺。</li>
+            <li>发现数据变动或错误后及时修正并记录更新时间。</li>
+          </ul>
+
+          <h2>我们的更新机制</h2>
+          <p>
+            当品牌套餐档位、月付价格、优惠码条件、线路说明或主流客户端界面发生变化时，编辑部将在核实后统一修订数据库与对应教程文档。详细核验规范请参阅 <a href="/editorial-policy/">编辑原则与资料核验标准</a>。
+          </p>
+
+          <h2>联系与反馈</h2>
+          <p>
+            本站目前处于正式上线 V1.0 阶段，专属官方联系渠道尚在配置中。如需了解资料纠错与更新反馈流程，请查看 <a href="/contact/">联系我们页面</a>。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .policy-wrap { max-width: 820px; background-color: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: clamp(22px, 3.5vw, 44px); }
+  .policy-h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); margin: 10px 0 12px; }
+  .policy-lead { color: var(--ink-muted); margin-bottom: 24px; font-size: 0.96rem; }
+</style>

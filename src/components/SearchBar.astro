@@ -1,0 +1,90 @@
+---
+export interface Props {
+  id?: string;
+  placeholder?: string;
+}
+
+const {
+  id = 'hero-search',
+  placeholder = '搜索机场推荐、排行榜、品牌名称、套餐价格、IPLC 或客户端教程...',
+} = Astro.props;
+---
+
+<form class="ed-searchbar" data-search-form role="search">
+  <label for={id} class="sr-only">全站搜索</label>
+  <svg
+    class="ed-searchbar__icon"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+    <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  </svg>
+  <input
+    id={id}
+    type="search"
+    class="ed-searchbar__input"
+    placeholder={placeholder}
+    autocomplete="off"
+  />
+  <button type="submit" class="btn btn--primary btn--sm ed-searchbar__btn">搜索</button>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-search-form]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = form.querySelector<HTMLInputElement>('input[type="search"]');
+      document.dispatchEvent(
+        new CustomEvent('jichangmax:search', {
+          detail: { query: input?.value || '' },
+        })
+      );
+    });
+  });
+</script>
+
+<style>
+  .ed-searchbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 6px 6px 14px;
+    max-width: 680px;
+    transition: border-color 140ms ease;
+  }
+
+  .ed-searchbar:focus-within {
+    border-color: var(--accent);
+  }
+
+  .ed-searchbar__icon {
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .ed-searchbar__input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 0.94rem;
+    color: var(--ink-primary);
+    outline: none;
+    padding: 4px 0;
+  }
+
+  .ed-searchbar__input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .ed-searchbar__btn {
+    flex-shrink: 0;
+  }
+</style>

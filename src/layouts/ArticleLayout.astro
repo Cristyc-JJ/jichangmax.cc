@@ -1,0 +1,269 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ArticleMeta from '@components/ArticleMeta.astro';
+import TableOfContents from '@components/TableOfContents.astro';
+import SidebarBrands from '@components/SidebarBrands.astro';
+import RelatedArticles, { type RelatedLink } from '@components/RelatedArticles.astro';
+import { TOP_THREE_AIRPORTS } from '@data/airports';
+
+export interface Props {
+  title: string;
+  seoTitle: string;
+  description: string;
+  answerFirst: string;
+  category: string;
+  sectionLabel: string;
+  sectionHref: string;
+  updatedAt: string;
+  readingTime: string;
+  tags?: string[];
+  headings?: MarkdownHeading[];
+  relatedLinks?: RelatedLink[];
+}
+
+const {
+  title,
+  seoTitle,
+  description,
+  answerFirst,
+  category,
+  sectionLabel,
+  sectionHref,
+  updatedAt,
+  readingTime,
+  headings = [],
+  relatedLinks = [],
+} = Astro.props;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: updatedAt,
+  dateModified: updatedAt,
+  author: {
+    '@type': 'Organization',
+    name: '机场Max 编辑部',
+  },
+};
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={description}
+  type="article"
+  publishedAt={updatedAt}
+  updatedAt={updatedAt}
+  schema={articleSchema}
+>
+  <section class="article-shell">
+    <div class="container">
+      <div class="article-layout">
+        <article class="article-main">
+          <Breadcrumb
+            items={[
+              { label: '首页', href: '/' },
+              { label: sectionLabel, href: sectionHref },
+              { label: title },
+            ]}
+          />
+
+          <h1 class="article-h1">{title}</h1>
+          <p class="article-lead">{description}</p>
+
+          <ArticleMeta
+            category={category}
+            publishedAt={updatedAt}
+            updatedAt={updatedAt}
+            readingTime={readingTime}
+          />
+
+          <div class="editorial-note">
+            <span class="editorial-note__label">核心结论摘要</span>
+            <p>{answerFirst}</p>
+          </div>
+
+          <div class="prose">
+            <slot />
+          </div>
+
+          <!-- 相关重点品牌 -->
+          <section class="article-brands">
+            <h2>相关重点机场品牌</h2>
+            <p class="article-brands__note">
+              按机场Max 统一品牌数据库固定顺序展示前三推荐品牌：
+            </p>
+            <div class="article-brands__list">
+              {
+                TOP_THREE_AIRPORTS.map((b) => (
+                  <div class="article-brand-item">
+                    <span class="mono article-brand-rank">0{b.rank}</span>
+                    <img src={b.logo} alt={b.logoAlt} width="28" height="28" loading="lazy" />
+                    <span class="article-brand-info">
+                      <a href={`/brands/${b.slug}/`}><strong>{b.nameCn} {b.nameEn}</strong></a>
+                      <em>{b.positioning} · {b.monthlyStartingPrice}</em>
+                    </span>
+                    <a href={b.registerUrl} target="_blank" rel="noopener noreferrer" class="ed-more" style="font-size:0.82rem;">
+                      官方注册 ↗
+                    </a>
+                  </div>
+                ))
+              }
+            </div>
+          </section>
+
+          <RelatedArticles links={relatedLinks} title="相关文章与延伸阅读" />
+
+          <div class="article-faq-bar">
+            <span>仍有选型或配置疑问？</span>
+            <a href="/faq/" class="ed-more">查看常见问题 FAQ →</a>
+          </div>
+        </article>
+
+        <aside class="article-aside">
+          <TableOfContents headings={headings} />
+          <SidebarBrands />
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .article-shell {
+    padding-block: 36px 72px;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 780px) 286px;
+    justify-content: space-between;
+    gap: 36px;
+    align-items: start;
+  }
+
+  .article-main {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: clamp(22px, 3.5vw, 44px);
+  }
+
+  .article-h1 {
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    line-height: 1.24;
+    margin-bottom: 12px;
+  }
+
+  .article-lead {
+    font-size: 1rem;
+    color: var(--ink-muted);
+    line-height: 1.72;
+    margin-bottom: 18px;
+  }
+
+  .article-brands {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .article-brands h2 {
+    font-size: 1.08rem;
+    margin-bottom: 6px;
+  }
+
+  .article-brands__note {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+  }
+
+  .article-brands__list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .article-brand-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  .article-brand-item img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 3px;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .article-brand-rank {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.88rem;
+  }
+
+  .article-brand-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .article-brand-info strong {
+    font-size: 0.92rem;
+    color: var(--ink-primary);
+  }
+
+  .article-brand-info a:hover strong {
+    color: var(--accent);
+  }
+
+  .article-brand-info em {
+    font-style: normal;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .article-faq-bar {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .article-aside {
+    position: sticky;
+    top: 84px;
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (max-width: 1020px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .article-aside {
+      position: static;
+    }
+  }
+</style>

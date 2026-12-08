@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@config/site';
+---
+
+<BaseLayout
+  title="联系我们与内容纠错反馈 - 机场Max"
+  description="机场Max（jichangmax.cc）内容错误反馈、品牌资料更新申请、套餐价格修正与Logo更正说明。"
+>
+  <section class="ed-section">
+    <div class="container">
+      <div class="policy-wrap">
+        <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '联系我们' }]} />
+        <span class="ed-kicker">CONTACT &amp; CORRECTION / 联系与资料纠错</span>
+        <h1 class="policy-h1">联系我们与内容纠错说明</h1>
+        <p class="policy-lead">
+          {SITE.nameCn}（{SITE.domain}）重视每一条品牌参数与技术教程的准确性。如你发现页面中存在过时信息或技术勘误，可参照以下说明准备反馈内容。
+        </p>
+
+        <div class="prose">
+          <h2 id="correction">支持受理的反馈类型</h2>
+          <ul>
+            <li><strong>内容错误反馈</strong>：文章中的术语错误、命令拼写错误或死链提示。</li>
+            <li><strong>品牌资料更新申请</strong>：12 家收录品牌的线路架构、支持协议、节点地区或设备策略变更。</li>
+            <li><strong>套餐价格修正</strong>：实际月付价格、年付总价、一次性流量包或优惠码适用条件变动（特别是标注“待核实”或“资料存在冲突”的条目）。</li>
+            <li><strong>Logo 更正</strong>：品牌官方更新了新版 Logo 图形资产。</li>
+            <li><strong>页面问题反馈</strong>：移动端排版异常、搜索结果异常或兼容性问题。</li>
+          </ul>
+
+          <h2>当前联系渠道状态</h2>
+          <blockquote>
+            说明：本站严格遵循不虚构联系方式的原则，目前尚未配置公开邮箱、Telegram 或第三方社交账号。官方联系入口将在后续运营阶段由站点管理员正式配置并在此处公布。
+          </blockquote>
+
+          <h2>提交资料修正时的建议信息</h2>
+          <p>待正式联系渠道启用后，提交品牌资料修正时建议附带：涉及的品牌名称、具体页面 URL、需要修正的字段以及官方公开来源依据，以便编辑部快速核验并同步更新统一数据库。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .policy-wrap { max-width: 820px; background-color: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: clamp(22px, 3.5vw, 44px); }
+  .policy-h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); margin: 10px 0 12px; }
+  .policy-lead { color: var(--ink-muted); margin-bottom: 24px; font-size: 0.96rem; }
+</style>

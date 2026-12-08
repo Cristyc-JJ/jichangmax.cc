@@ -1,0 +1,66 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@config/site';
+---
+
+<BaseLayout
+  title="机场Max编辑原则与机场品牌资料核验标准 - 机场Max"
+  description="完整公开机场Max的品牌资料收集方式、套餐价格记录口径、线路/协议/倍率核验标准、信息冲突处理机制与内容修订原则。"
+>
+  <section class="ed-section">
+    <div class="container">
+      <div class="policy-wrap">
+        <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '编辑原则与核验标准' }]} />
+        <span class="ed-kicker">EDITORIAL POLICY / 编辑原则与资料核验标准</span>
+        <h1 class="policy-h1">机场Max编辑原则与机场品牌资料核验标准</h1>
+        <p class="policy-lead">
+          为确保 {SITE.nameCn}（{SITE.nameEn}）全站品牌信息、套餐价格与技术文档保持一致、透明且可追溯，我们执行以下十项内容与数据核验准则。
+        </p>
+
+        <div class="prose">
+          <h2 id="verification">一、四级数据核验状态定义</h2>
+          <p>本站统一数据库中所有关键参数均对应明确的状态标识，不将第三方参考资料冒充为官方确认承诺：</p>
+          <ul>
+            <li><strong>官方已核实（VERIFIED_OFFICIAL）</strong>：直接来自品牌官方公开页面或实时结算页面确认的信息。</li>
+            <li><strong>公开资料参考（REFERENCE_ONLY）</strong>：整理自指定公开参考资料的记录，下单前仍应以品牌官方实时页为准。</li>
+            <li><strong>待核实（PENDING）</strong>：当前尚未完整公开或尚未取得可靠来源的字段（如部分品牌详细流量档位、完整协议列表），如实保留“待核实”。</li>
+            <li><strong>存在资料差异（CONFLICT）</strong>：不同公开来源对同一套餐存在价格或流量差异（例如边缘节点的限时年付与不限时流量包），本站同时披露差异，不擅自选用更低价格。</li>
+          </ul>
+
+          <h2>二、品牌资料收集方式</h2>
+          <p>品牌资料按优先级依次参考：明确提供的品牌资料 → 品牌官方公开页与套餐页 → 指定参考网站公开资料 → 其他公开技术资料。禁止编造任何未公开的运营年份、用户数或虚构评价。</p>
+
+          <h2>三、套餐价格记录口径</h2>
+          <p>本站严格分开记录“实际月付价格”“季付/半年付价格”“年付总价”“年付折算月均价”与“一次性不限时流量包”。严禁把年付折算月均价标注为月付价格，严禁把一次性流量包与月度重置流量混淆。</p>
+
+          <h2>四、线路、协议与倍率核验</h2>
+          <p>仅在有公开资料依据时标注 IPLC、IEPL、BGP 中转、VLESS、Trojan、Hysteria 2 或 1x 倍率；未确认的协议或倍率字段明确标注“以官网为准”或“待核实”。</p>
+
+          <h2>五、Logo 来源规范</h2>
+          <p>所有 12 家品牌 Logo 均来源于对应品牌公开图形资产并本地化优化为 WebP 格式，保留原始比例并设置准确 Alt 属性，不使用与品牌无关的图标或 AI 凭空生成的假 Logo。</p>
+
+          <h2>六、独立测速与性能声明</h2>
+          <p>若某一品牌尚未进行本站独立测速或长期在线率监测，正文均明确写明“尚未进行独立实测”，严禁使用“绝对稳定”“永不跑路”“100%解锁”“无限速度”等无依据的绝对化措辞。</p>
+
+          <h2>七、文章内容修订与更新日期</h2>
+          <p>技术教程、客户端指南与品牌档案仅在实际发生内容核对或修订后才更新日期，不通过脚本自动刷新日期制造虚假新鲜度。</p>
+
+          <h2>八、错误反馈与纠错流程</h2>
+          <p>如发现任何套餐价格变动、链接异常或技术参数误差，可通过 <a href="/contact/#correction">联系我们与资料纠错页</a> 查阅反馈说明，核实后将同步更新统一数据源。</p>
+
+          <h2 id="changelog">九、近期内容更新记录</h2>
+          <ul>
+            <li><strong>{SITE.updatedAt}</strong>：完成 12 家机场品牌统一数据库建设、12 个品牌 Logo 本地化导入、36 篇深度专题与教程扩充、全站 SEO/GEO/AEO 结构化数据升级，并进入正式发布状态。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .policy-wrap { max-width: 820px; background-color: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: clamp(22px, 3.5vw, 44px); }
+  .policy-h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); margin: 10px 0 12px; }
+  .policy-lead { color: var(--ink-muted); margin-bottom: 24px; font-size: 0.96rem; }
+</style>
