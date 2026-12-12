@@ -493,7 +493,7 @@ export const AIRPORTS: AirportRecord[] = [
       '¥18/月（110GB）入门门槛低，并覆盖 ¥89 轻量年付至独享私人专线全层级',
       '配有 8 折优惠码 GNT80（具体叠加规则以官网结算页为准）',
     ],
-    registerUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
+    registerUrl: 'https://gnt001.gntvipaff.cc/#/?code==5bgItxnH',
     updatedAt: VERIFIED_DATE,
     monthlyStartingPrice: '¥18/月',
     monthlyPriceNote: '入门版 ¥18/月起（110GB/月），8 折码 GNT80',
